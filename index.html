@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SUBASTA DEL UNDER | 420</title>
+    <link rel="icon" href="https://cdn.7tv.app/emote/01J1QQ780R00068734GKCYFFMV/4x.avif" type="image/x-icon">
+    <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --neon: #00ff41;
+            --gold: #ffcc00;
+            --purple: #bc13fe; 
+            --bg: #080808;
+            --glass: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --glass-shine: linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0) 50%, rgba(255,255,255,0.02) 100%);
+        }
+
+        body {
+            background-color: var(--bg);
+            color: white;
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        #bg-canvas {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1;
+            background: radial-gradient(circle at center, #0a0a0a 0%, #000 100%);
+        }
+
+        /* --- PANTALLAS DE SETUP --- */
+        #setup { 
+            position: fixed; inset: 0; z-index: 100; 
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(15px);
+        }
+
+        .main-header {
+            position: absolute;
+            top: 80px;
+            text-align: center;
+            width: 100%;
+        }
+
+        .main-header h1 {
+            font-family: 'Archivo Black', sans-serif;
+            font-size: 5rem;
+            margin: 0;
+            letter-spacing: -2px;
+            text-transform: uppercase;
+            color: white;
+            text-shadow: 0 0 30px rgba(0, 255, 65, 0.2);
+        }
+
+        .main-header .badge {
+            font-size: 0.9rem;
+            letter-spacing: 10px;
+            color: var(--neon);
+            font-weight: 900;
+            display: block;
+            margin-top: -10px;
+        }
+
+        .setup-box {
+            background: var(--glass); 
+            background-image: var(--glass-shine);
+            padding: 50px 40px; border-radius: 40px;
+            border: 1px solid var(--glass-border); 
+            text-align: center; width: 450px;
+            box-shadow: 0 40px 100px rgba(0,0,0,0.8);
+            margin-top: 120px;
+        }
+
+        .setup-input { 
+            background: rgba(255,255,255,0.03); border: 1px solid var(--glass-border); 
+            color: white; padding: 22px; width: 100%; border-radius: 20px; 
+            text-align: center; outline: none; font-size: 1rem;
+            box-sizing: border-box; transition: 0.3s;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+
+        .setup-input:focus { border-color: var(--neon); background: rgba(0,255,65,0.02); }
+
+        .player-count { font-size: 0.65rem; color: #444; margin-top: 10px; text-transform: uppercase; letter-spacing: 2px; }
+        .limit-msg { color: #ff4444; font-size: 0.7rem; margin-top: 5px; opacity: 0; transition: 0.3s; }
+
+        /* --- LOBBY ONLINE --- */
+        #lobby-online { display: none; text-align: center; }
+        .lobby-list { display: flex; gap: 15px; justify-content: center; margin: 30px 0; flex-wrap: wrap; }
+        
+        .lobby-player { 
+            background: var(--glass); border: 1px solid var(--glass-border); 
+            padding: 15px; border-radius: 20px; width: 120px; 
+            position: relative; transition: 0.3s;
+        }
+        .lobby-player img { width: 60px; height: 60px; border-radius: 50%; margin-bottom: 10px; object-fit: cover; }
+        
+        .btn-kick {
+            position: absolute; top: -5px; right: -5px;
+            background: #ff4444; color: white; width: 24px; height: 24px;
+            border-radius: 50%; border: 2px solid #080808;
+            font-size: 16px; font-weight: bold; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+            transition: 0.2s;
+            z-index: 5;
+        }
+        .btn-kick:hover { transform: scale(1.2); background: white; color: #ff4444; }
+
+        .room-code-display {
+            font-family: 'Archivo Black', sans-serif;
+            font-size: 2.2rem;
+            color: var(--neon);
+            letter-spacing: 5px;
+            margin: 10px 0;
+            display: block;
+        }
+
+        .btn-copy-code {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--glass-border);
+            color: #666;
+            padding: 6px 15px;
+            border-radius: 10px;
+            font-size: 0.6rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: 0.3s;
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+        }
+        .btn-copy-code.copied {
+            background: var(--neon);
+            color: black;
+            border-color: var(--neon);
+            box-shadow: 0 0 15px var(--neon);
+        }
+
+        /* --- ESTILOS DEL CHAT --- */
+        #chat-container { 
+            background: rgba(0,0,0,0.5); 
+            border: 1px solid rgba(255,255,255,0.1); 
+            border-radius: 15px; 
+            padding: 10px; 
+            margin-top: 20px; 
+            text-align: left; 
+            width: 100%; 
+            max-width: 400px; 
+            position: relative; 
+            backdrop-filter: blur(5px);
+            transition: all 0.5s ease;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        #chat-messages { height: 150px; overflow-y: auto; font-size: 13px; display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; padding-right: 5px; scroll-behavior: smooth; }
+        .msg-line { display: block; margin-bottom: 4px; word-wrap: break-word; }
+        .msg-user { font-weight: bold; margin-right: 6px; }
+        .emote-img { height: 26px; vertical-align: middle; margin: 0 2px; }
+        #chat-input { flex: 1; height: 38px; background: #000; border: 1px solid #333; border-radius: 10px 0 0 10px; color: white; padding: 0 12px; outline: none; font-size: 13px; }
+        #chat-input:focus { border-color: var(--neon); }
+        .btn-send { width: 45px !important; height: 40px !important; background: linear-gradient(135deg, #004411 0%, #00ff41 100%) !important; border: none !important; border-radius: 0 10px 10px 0 !important; color: black !important; cursor: pointer; font-size: 18px !important; display: flex; align-items: center; justify-content: center; margin: 0 !important; padding: 0 !important; }
+        #emote-suggestions { position: absolute; bottom: 65px; left: 10px; background: rgba(10, 10, 10, 0.98); border: 1px solid var(--neon); border-radius: 10px; display: none; flex-direction: column; width: 180px; z-index: 1000; box-shadow: 0 0 20px rgba(0,255,65,0.2); overflow: hidden; }
+        .suggestion-item { padding: 8px 12px; display: flex; align-items: center; gap: 10px; cursor: pointer; color: #ccc; font-size: 13px; }
+        .suggestion-item.selected { background: rgba(0, 255, 65, 0.2); color: white; border-left: 4px solid var(--neon); }
+
+        /* --- INTERFAZ DE JUEGO --- */
+        #game-ui { display: none; width: 100%; height: 100%; justify-content: center; align-items: center; }
+
+        .player-card {
+            position: absolute; width: 220px;
+            background: var(--glass); background-image: var(--glass-shine);
+            backdrop-filter: blur(15px); border: 1px solid var(--glass-border); 
+            padding: 20px; border-radius: 24px; z-index: 10;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .p-top-left { top: 30px; left: 30px; } .p-top-right { top: 30px; right: 30px; }
+        .p-bottom-left { bottom: 30px; left: 30px; } .p-bottom-right { bottom: 30px; right: 30px; }
+        
+        .active-bidder { 
+            border-color: var(--neon); 
+            background: rgba(0, 255, 65, 0.1); 
+            box-shadow: 0 0 40px rgba(0, 255, 65, 0.4), inset 0 0 20px rgba(0, 255, 65, 0.2); 
+            transform: scale(1.08); 
+            z-index: 20;
+        }
+
+        .avatar-square { width: 100%; aspect-ratio: 1/1; border-radius: 12px; object-fit: cover; margin-bottom: 15px; border: 1px solid var(--glass-border); }
+
+        #center-stage { text-align: center; width: 350px; z-index: 5; }
+        
+        .artist-container { 
+            position: relative; width: 280px; height: 400px; margin: 10px auto; 
+            border-radius: 30px; overflow: hidden; border: 1px solid var(--glass-border); background: black; 
+        }
+
+        .artist-box { width: 100%; height: 100%; background-size: cover; background-position: center; transition: 0.8s ease; pointer-events: none; }
+        
+        #artist-reveal-name { font-size: 1.4rem; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; margin: 15px 0; height: 1.6rem; opacity: 0; transition: 0.6s; color: white; }
+        .show-name { opacity: 1 !important; }
+
+        .timer-container {
+            margin-top: 10px;
+            font-family: 'Archivo Black', sans-serif;
+            font-size: 1.2rem;
+            color: #444;
+        }
+        .timer-active { color: #ff4444; text-shadow: 0 0 10px rgba(255, 68, 68, 0.3); }
+        
+        .price-display { 
+            font-size: 3.5rem; font-weight: 900; margin: 5px 0; color: white; 
+            transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .price-pop { transform: scale(1.2); }
+        
+        .potente-effect { border: 2px solid var(--gold) !important; box-shadow: 0 0 30px rgba(255, 204, 0, 0.3); }
+        .productor-effect { border: 2px solid var(--purple) !important; box-shadow: 0 0 30px rgba(188, 19, 254, 0.4); }
+        
+        .gold-text { color: var(--gold) !important; }
+        .purple-text { color: var(--purple) !important; }
+        
+        .btn-action { background: white; color: black; border: none; padding: 20px 40px; font-weight: bold; border-radius: 50px; cursor: pointer; width: 100%; font-size: 1rem; transition: 0.4s; text-transform: uppercase; letter-spacing: 2px; margin-top: 10px; }
+        .btn-action:hover:not(:disabled) { background: var(--neon); transform: translateY(-3px); box-shadow: 0 10px 30px rgba(0,255,65,0.2); }
+        .btn-action:disabled { opacity: 0.3; cursor: not-allowed; }
+        
+        .btn-add { 
+            background: rgba(255, 255, 255, 0.03); 
+            border: 1px solid rgba(255, 255, 255, 0.1); 
+            color: white; padding: 12px 0; flex: 1; 
+            border-radius: 12px; cursor: pointer; 
+            font-weight: 700; font-size: 0.8rem;
+            transition: transform 0.1s, background 0.2s;
+        }
+        .btn-add:active:not(:disabled) { 
+            transform: scale(0.9); 
+            background: rgba(0, 255, 65, 0.2);
+            border-color: var(--neon);
+        }
+
+        #final-screen {
+            position: fixed; inset: 0; background: radial-gradient(circle at bottom, #111 0%, #000 100%);
+            z-index: 200; display: none; flex-direction: column; align-items: center; 
+            padding-top: 50px; overflow-y: auto;
+        }
+        .final-title { font-family: 'Archivo Black', sans-serif; font-size: 3.5rem; letter-spacing: 5px; margin-bottom: 50px; text-transform: uppercase; }
+        .results-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; width: 90%; max-width: 1300px; padding-bottom: 100px; }
+        .final-card { background: rgba(255, 255, 255, 0.02); border: 1px solid var(--glass-border); border-radius: 30px; padding: 30px; position: relative; }
+        .winner-card { border-color: var(--gold); }
+        .winner-tag { position: absolute; top: -15px; left: 50%; transform: translateX(-50%); background: var(--gold); color: black; padding: 5px 20px; border-radius: 20px; font-weight: 900; font-size: 0.7rem; }
+        .final-avatar { width: 80px; height: 80px; border-radius: 50%; border: 3px solid var(--glass-border); object-fit: cover; margin-bottom: 15px; }
+        .final-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 20px; }
+        .final-grid img { width: 100%; aspect-ratio: 1/1; border-radius: 10px; object-fit: cover; }
+        
+        #room-footer { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); color: #444; font-size: 0.7rem; letter-spacing: 2px; cursor: pointer; z-index: 100; }
+    </style>
+</head>
+<body oncontextmenu="return false;">
+
+    <canvas id="bg-canvas"></canvas>
+
+    <div id="setup">
+        <div class="main-header" id="main-header">
+            <h1>SUBASTA DEL UNDER</h1>
+            <span class="badge">VERSIÓN 420</span>
+        </div>
+
+        <div id="mode-selector" class="setup-box">
+            <button class="btn-action" onclick="showLocalSetup()">PARTIDA LOCAL</button>
+            <button class="btn-action" style="background: transparent; color: white; border: 1px solid var(--glass-border);" onclick="showOnlineSetup()">PARTIDA ONLINE</button>
+        </div>
+
+        <div id="local-setup" class="setup-box" style="display: none;">
+            <div class="input-wrapper">
+                <input type="text" id="input-players" class="setup-input" placeholder="Jugadores separados por comas..." autocomplete="off" oninput="validatePlayers()">
+                <div class="player-count" id="player-count-ui">0 / 4 JUGADORES</div>
+                <div class="limit-msg" id="limit-msg">MÁXIMO 4 JUGADORES ALCANZADO</div>
+            </div>
+            <button class="btn-action" id="btn-start" onclick="startGameLocal()" disabled>EMPEZAR JUEGO</button>
+            <button onclick="backToModes()" style="background:none; border:none; color:#444; margin-top:15px; cursor:pointer; font-size: 0.7rem;">ATRÁS</button>
+        </div>
+
+        <div id="online-setup" class="setup-box" style="display: none;">
+            <input type="text" id="online-name" class="setup-input" placeholder="TU NOMBRE">
+            <input type="text" id="room-input" class="setup-input" placeholder="CÓDIGO DE SALA">
+            <button class="btn-action" onclick="joinOnlineRoom()">UNIRSE A SALA</button>
+            <div style="margin: 15px 0; color: #333; font-size: 0.7rem;">O</div>
+            <button class="btn-action" style="background: transparent; color: white; border: 1px solid var(--glass-border);" onclick="createOnlineRoom()">CREAR NUEVA SALA</button>
+            <button onclick="backToModes()" style="background:none; border:none; color:#444; margin-top:15px; cursor:pointer; font-size: 0.7rem;">ATRÁS</button>
+        </div>
+
+        <div id="lobby-online" class="setup-box">
+            <h2 style="font-size: 0.6rem; letter-spacing: 3px; color: #666; margin-bottom: 0;">CÓDIGO DE SALA</h2>
+            <span class="room-code-display" id="lobby-code">----</span>
+            <button class="btn-copy-code" id="btn-copy-lobby" onclick="copyCodeLobby()">COPIAR CÓDIGO</button>
+            
+            <div class="lobby-list" id="lobby-list-ui"></div>
+
+            <div id="chat-container">
+                <div id="emote-suggestions"></div>
+                <div id="chat-messages"></div>
+                <div style="display: flex; align-items: center;">
+                    <input type="text" id="chat-input" placeholder="Escribe aquí y Chattea..." autocomplete="off">
+                    <button class="btn-send" onclick="enviarMensaje()">➜</button>
+                </div>
+            </div>
+            
+            <div id="host-controls" style="display: none;">
+                <button class="btn-action" id="btn-start-online" onclick="startOnlineAuction()">INICIAR SUBASTA</button>
+            </div>
+            <div id="guest-msg" style="color: #444; font-size: 0.7rem; margin-top: 10px;">ESPERANDO AL HOST...</div>
+            <button onclick="location.reload()" style="background:none; border:none; color:#333; margin-top:20px; cursor:pointer; font-size: 0.6rem;">SALIR DE LA SALA</button>
+        </div>
+    </div>
+
+    <div id="game-ui">
+        <div id="players-layer"></div>
+        <div id="center-stage">
+            <h1 id="category-label" style="color: #444; font-size: 0.7rem; letter-spacing: 4px;">ARTISTA EN SUBASTA</h1>
+            <div class="artist-container" id="artist-card-ui">
+                <div class="artist-box" id="artist-img"></div>
+            </div>
+            <div id="artist-reveal-name"></div>
+            <div class="timer-container" id="timer-ui">00:15</div>
+            <div class="price-display" id="price-ui"><span id="current-bid">0</span>M</div>
+            <div id="winner-text" style="color:var(--neon); font-size: 0.8rem; letter-spacing: 2px; margin-bottom: 20px;">ESPERANDO PUJA</div>
+            <div id="controls-local" style="display: none;">
+                <button onclick="nextArtistLocal()" style="background:none; border:none; color:#444; cursor:pointer; margin-top:20px; font-size:0.7rem; text-decoration: underline;">SALTAR ARTISTA</button>
+            </div>
+            <div id="controls-online" style="display: none;">
+                <button id="btn-next-online" onclick="nextArtistOnline()" style="display: none; background:none; border:none; color:#444; cursor:pointer; margin-top:20px; font-size:0.7rem; text-decoration: underline;">FORZAR SIGUIENTE (HOST)</button>
+            </div>
+            <button id="btn-close-session" onclick="endSession()" style="display:block; margin: 20px auto 0; background:none; border:none; color:#1a1a1a; cursor:pointer; font-size: 0.5rem;">CERRAR SUBASTA</button>
+        </div>
+        <div id="room-footer" style="display: none;" onclick="copyCodeLobby()">CÓDIGO: <span id="display-code">----</span></div>
+    </div>
+
+    <div id="final-screen">
+        <div class="final-title">RANKING DE FICHAJES</div>
+        <div class="results-container" id="results-list"></div>
+        <button id="btn-new-auction" class="btn-action" style="width: 250px; margin-top: 20px; margin-bottom: 50px; display: none;" onclick="resetToLobby()">NUEVA SUBASTA</button>
+    </div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getDatabase, ref, set, onValue, update, push, onDisconnect, remove, get } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyB5S64cREPQr5xfCZpiKPG6LI545X5EiWE",
+        authDomain: "subasta-under.firebaseapp.com",
+        projectId: "subasta-under",
+        storageBucket: "subasta-under.appspot.com",
+        messagingSenderId: "973371132884",
+        appId: "1:973371132884:web:47cdd7769693122db02441",
+        databaseURL: "https://subasta-under-default-rtdb.firebaseio.com"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    const baseDatosArtistas = [
+        { nombre: "F1LTHY", foto: "https://i.postimg.cc/nrN9gHLn/F1LTHY-NORMAL.png", silueta: "https://i.postimg.cc/6q8GM7tL/f1lthy-sombra.png", esProductor: true },
+        { nombre: "PROD STEREO", foto: "https://i.postimg.cc/2Syh6XP2/PROD-STEREO-NORMAL.png", silueta: "https://i.postimg.cc/TPFg8YSg/PROD-STEREO-SOMBRA.png", esProductor: true },
+        { nombre: "PROD LYN", foto: "https://i.postimg.cc/VLNtNVtB/PROD-LYN-NORMAL.png", silueta: "https://i.postimg.cc/QNJgC7yr/PROD-LYN-SOMBRA.png", esProductor: true },
+        { nombre: "PROD OK", foto: "https://i.postimg.cc/BZjL9Kfr/WEGONNEBEOK-NORMAL.png", silueta: "https://i.postimg.cc/QC7dBcXZ/OK-SILUETA.png", esProductor: true },
+        { nombre: "PROD FRESKO", foto: "https://i.postimg.cc/yxhWQ0wq/FRESKO-NORMAL.png", silueta: "https://i.postimg.cc/KvrgJyy9/fresko-sombra.png", esProductor: true },
+        { nombre: "Che", foto: "https://i.postimg.cc/59w9ZgFt/che-normal.png", silueta: "https://i.postimg.cc/pXRVxjDc/CHE-SILUETA.png", esPotente: true },
+        { nombre: "AF2008", foto: "https://i.postimg.cc/KYXHSPTG/AF2008-NORMAL.png", silueta: "https://i.postimg.cc/hv4YZKd1/AF2008-SILUETA.png", esPotente: true },
+        { nombre: "Stiffy", foto: "https://i.postimg.cc/85fd19gW/stiffy-normal.png", silueta: "https://i.postimg.cc/PrjbjS3D/stiffy-sombra.png", esPotente: true },
+        { nombre: "Playboi Carti", foto: "https://i.postimg.cc/xT56Frfx/carti-normal.png", silueta: "https://i.postimg.cc/BbGmR4PD/carti-sombra.png", esPotente: true },
+        { nombre: "Zell", foto: "https://i.postimg.cc/mgMJXX5X/ZELL-NORMAL.png", silueta: "https://i.postimg.cc/SKf5qXqd/ZELL-SILUETA.png", esPotente: false },
+        { nombre: "Pabloxo", foto: "https://i.postimg.cc/1R8Q0Hsb/PABLOXO-NORMAL.png", silueta: "https://i.postimg.cc/1tYv5wdW/PABLOXO-SILUETA.png", esPotente: false },
+        { nombre: "FRO", foto: "https://i.postimg.cc/j5Gk4yhP/FRO-NORMAL.png", silueta: "https://i.postimg.cc/VLPVSBvQ/fro-silueta.png", esPotente: false },
+        { nombre: "Clúster", foto: "https://i.postimg.cc/TPjw6cpN/CLUSTER-NORMAL.png", silueta: "https://i.postimg.cc/J7ps0KKS/CLUSTER-SILUETA.png", esPotente: false },
+        { nombre: "ISMALDZ", foto: "https://i.postimg.cc/HnbHwYbp/ISMA-NORMAL.png", silueta: "https://i.postimg.cc/FRMNkdd7/ISMA-SILUETA.png", esPotente: false },
+        { nombre: "Cero*", foto: "https://i.postimg.cc/s2MkPfRh/CERO-NORMAL.png", silueta: "https://i.postimg.cc/Mp3kjMgy/CERO-SILUETAA.png", esPotente: false },
+        { nombre: "enzocerobulto", foto: "https://i.postimg.cc/ncnNRGJm/ENZO-NORMAL.png", silueta: "https://i.postimg.cc/jS5mKq29/ENZO-SILUETA.png", esPotente: false },
+        { nombre: "Magnesio", foto: "https://i.postimg.cc/NGkzH2HF/MAGNESIO-NORMAL.png", silueta: "https://i.postimg.cc/CLM6HMGv/MAGNESIO-SILUETA.png", esPotente: false },
+        { nombre: "jovenalien", foto: "https://i.postimg.cc/t4WPsWsW/jovenalien-normal.png", silueta: "https://i.postimg.cc/VsZXpYyN/jovenalien-silueta.png", esPotente: false },
+        { nombre: "choosey", foto: "https://i.postimg.cc/pdBFZvY9/choosey-normal.png", silueta: "https://i.postimg.cc/rsDRMr6Y/choosey-silueta.png", esPotente: false },
+        { nombre: "saramalacara", foto: "https://i.postimg.cc/zXFCXT4D/sara-normal.png", silueta: "https://i.postimg.cc/2SHnnrkY/sara-silueta.png", esPotente: false },
+        { nombre: "hepa", foto: "https://i.postimg.cc/Qxdt15Vz/HEPA-NORMAL.png", silueta: "https://i.postimg.cc/wvYMmGsX/HEPA-SILUETA.png", esPotente: false },
+        { nombre: "Francis Jeremy", foto: "https://i.postimg.cc/KYZs8Z00/FRANCIS-JEREMY-NORMAL.png", silueta: "https://i.postimg.cc/C5Z2pmcz/francis-silueta.png", esPotente: false },
+        { nombre: "Little Boogie", foto: "https://i.postimg.cc/0r11tT9s/BOOGIE-NORMAL.png", silueta: "https://i.postimg.cc/g2dnj58s/boogie-sombra.png", esPotente: false },
+        { nombre: "JoshuJoshu", foto: "https://i.postimg.cc/MKt80rgb/joshu-normal.png", silueta: "https://i.postimg.cc/7hnrWBhL/JOSHU-SOMBRA.png", esPotente: false }, 
+        { nombre: "LauraSad", foto: "https://i.postimg.cc/pXjFpz78/LAURASADS.png", silueta: "https://i.postimg.cc/2ybBdZS4/LAURA-SILUETA.png", esPotente: false },
+        { nombre: "LoLo", foto: "https://i.postimg.cc/7hk5FY1X/loloo.png", silueta: "https://i.postimg.cc/NjJrKtYF/lolo-sombra.png", esPotente: false },
+        { nombre: "Shako", foto: "https://i.postimg.cc/X7BPHjHR/SHAKO-NORMAL.png", silueta: "https://i.postimg.cc/L5wb9wXV/SHAKO-SOMBRA.png", esPotente: false },
+        { nombre: "Underaiki", foto: "https://i.postimg.cc/fWS4Ffkq/underaiki-normal.png", silueta: "https://i.postimg.cc/8532cjXs/underaiki-sombra.png", esPotente: false },
+        { nombre: "Elaiyah", foto: "https://i.postimg.cc/jjBcJPKS/elaiyah.png", silueta: "https://i.postimg.cc/zfypBpsP/elaiyah-sombra.png", esPotente: false },
+    ];
+
+    const mazoLinksAvatares = ["https://i.scdn.co/image/ab6761610000e5eb4a935dc25e2e1b5d91b599ee", "https://cdn.7tv.app/emote/01F6T8NM9R0007M5BTFWSP1YSJ/4x.avif", "https://cdn.7tv.app/emote/01GBRK5FQR0004WV5K7DSA7HV0/4x.avif", "https://cdn.7tv.app/emote/01GWBD2YR00002CCPRV6KPX758/4x.avif"];
+    const cornerClasses = ['p-top-left', 'p-top-right', 'p-bottom-left', 'p-bottom-right'];
+
+    // --- CHAT EMOTES ---
+    const EMOTES_LIST = {
+        "TRU": "https://cdn.7tv.app/emote/01GWBD2YR00002CCPRV6KPX758/4x.avif", "KEK": "https://cdn.7tv.app/emote/01F6NP85QG0003C6R1CKK91XW2/4x.avif", "ImNotCrying": "https://cdn.7tv.app/emote/01HQ3G9VXG0003F4PCSCF2J901/4x.avif", "aja": "https://cdn.7tv.app/emote/01G6YE862G0009H0PZMRY8306H/4x.avif", "ajam": "https://cdn.7tv.app/emote/01JAZHTFKEJRECG62C2PDQSK2E/4x.avif", 
+        "thatsCrazy": "https://cdn.7tv.app/emote/01JTVCAPVDNDBCT44MCMTYH5T0/4x.avif", "LOL": "https://cdn.7tv.app/emote/01FZ975PV8000B4AWRZNMVNEXN/4x.avif", "LOLcoop": "https://cdn.7tv.app/emote/01G20D1C4G000DX65PH389C7J3/4x.avif", "Fisura": "https://cdn.7tv.app/emote/01HHDRS840000D71P5DYEXMWX2/4x.avif", "Ndans": "https://cdn.7tv.app/emote/01K8PC40FF6RTDSAG8CJKXSRTG/4x.avif", 
+        "War": "https://cdn.7tv.app/emote/01KB63R36T3NWEMPQP9ZNABE21/4x.avif", "DinkDonki": "https://cdn.7tv.app/emote/01GA9PRNJR000E7TK2XZD0KYB6/4x.avif", "HAPPEEEE": "https://cdn.7tv.app/emote/01FE17HWYG00002456ZSHJ4B8Y/4x.avif", "wave": "https://cdn.7tv.app/emote/01HP9MYD2G0003S4PACH9JQK2C/4x.avif", "90o": "https://cdn.7tv.app/emote/01HNF5JF3R00081R0PP0E39SCC/4x.avif", 
+        "MJMJ": "https://cdn.7tv.app/emote/01F9N048XR00005C1KM5Y78039/4x.avif", "KEKW": "https://cdn.7tv.app/emote/01F61B1440000991F7SWQNMVX7/4x.avif", "dosehiii": "https://cdn.7tv.app/emote/01HR03WKFR0007A6HAQTCEP2B3/4x.avif", "dosepot": "https://cdn.7tv.app/emote/01GQ5WZJTR0003T8SJR61NN7ZC/4x.avif", "RatgeHD": "https://cdn.7tv.app/emote/01GQMW7ZFG0004A5FQAX7Q1DEB/4x.avif", 
+        "D:": "https://cdn.7tv.app/emote/01GM78BAGR0001WBT5AMQY9YG3/4x.avif", "EDGY": "https://cdn.7tv.app/emote/01GD8YX1JG000EDQQXN4J00CTJ/4x.avif", "BANGER": "https://cdn.7tv.app/emote/01HTBEG0DR0006FBV1QSYDSDT6/4x.avif", "dans": "https://cdn.7tv.app/emote/01JDZNSM7V3M3B1XYTJAJJENH1/4x.avif", "NAHH": "https://cdn.7tv.app/emote/01GFA0HR0R0009751C3WBKGNB2/4x.avif", "SHE": "https://cdn.7tv.app/emote/01HA0XA75G0004KB5679WA5S3M/4x.avif", 
+        "Hmm": "https://cdn.7tv.app/emote/01F6MA6Y100002B6P5MWZ5D916/4x.avif", "SAJ": "https://cdn.7tv.app/emote/01FTMWFFKR0000GK7T5R2X4NKQ/4x.avif", "MAJ": "https://cdn.7tv.app/emote/01FJJMVEFR000FZHS49NWQSFXE/4x.avif", "muh": "https://cdn.7tv.app/emote/01J1QQ780R00068734GKCYFFMV/4x.avif", "PauseChamp": "https://cdn.7tv.app/emote/01F6VMK5V00002K1FKHYT6PAD3/4x.avif", "RUN": "https://cdn.7tv.app/emote/01GEB9654800035T18VJ6D2WZG/4x.avif", 
+        "ALO": "https://cdn.7tv.app/emote/01FE6PFVQ0000FNV2HD55W9QAW/4x.avif", "WTF": "https://cdn.7tv.app/emote/01F6XH78V80000C5PXC5BE6JW7/4x.avif", "Rap": "https://cdn.7tv.app/emote/01GT5XCEFG0004J62EZBADJAM9/4x.avif", "BLUBBERS": "https://cdn.7tv.app/emote/01F136TESR0009V7MP006J8KY9/4x.avif", "classic": "https://cdn.7tv.app/emote/01GBPSCGR00007Q17796BDN5AJ/4x.avif", 
+        "FINALLY": "https://cdn.7tv.app/emote/01GYYJ0928000DPYRQPB67BA13/4x.avif", "55o": "https://cdn.7tv.app/emote/01GXGP19V800087D9ACF4KB4F9/4x.avif", "MLADY": "https://cdn.7tv.app/emote/01F6PYVPP80005CV1Y3Z4X4V4K/4x.avif", "sisi": "https://cdn.7tv.app/emote/01HJQQXH8G000DQX3MV0V8TXAV/4x.avif", "nono": "https://cdn.7tv.app/emote/01HJQNQ0DR000BYEJVE2JB38YF/4x.avif", "11m": "https://cdn.7tv.app/emote/01K55F84S27K98Z8F9Q756VFEP/4x.avif"
+    };
+
+    let mode = null; 
+    let localPlayers = [];
+    let localMazo = [];
+    let localIdx = 0;
+    let localBid = 0;
+    let localBidder = null;
+    let localSold = false;
+    let localArtistaActual = null;
+    let localTimer = 15;
+    let localTimerInterval = null;
+
+    let myId = null;
+    let myName = "";
+    let roomCode = null;
+    let isHost = false;
+    let onlineData = null;
+
+    // --- LÓGICA DEL CHAT ---
+    const chatInput = document.getElementById('chat-input');
+    const suggestionsBox = document.getElementById('emote-suggestions');
+    let selectedIndex = 0;
+    let currentMatches = [];
+
+    window.enviarMensaje = () => {
+        const text = chatInput.value.trim();
+        if (!text || !roomCode) return;
+        const msgRef = push(ref(db, `rooms/${roomCode}/chat`));
+        set(msgRef, {
+            user: myName,
+            text: text,
+            timestamp: Date.now()
+        });
+        chatInput.value = "";
+        hideSuggestions();
+    };
+
+    chatInput.addEventListener('input', () => {
+        const val = chatInput.value;
+        const lastColon = val.lastIndexOf(':');
+        if (lastColon !== -1 && !val.substring(lastColon).includes(' ')) {
+            const query = val.substring(lastColon + 1).toLowerCase();
+            currentMatches = Object.keys(EMOTES_LIST).filter(n => n.toLowerCase().startsWith(query));
+            if (currentMatches.length > 0) { selectedIndex = 0; renderSuggestions(lastColon); }
+            else { hideSuggestions(); }
+        } else { hideSuggestions(); }
+    });
+
+    chatInput.addEventListener('keydown', function(e) {
+        if (suggestionsBox.style.display === 'flex') {
+            if (e.key === 'Tab' || e.key === 'ArrowDown') { e.preventDefault(); selectedIndex = (selectedIndex + 1) % currentMatches.length; renderSuggestions(chatInput.value.lastIndexOf(':')); }
+            else if (e.key === 'ArrowUp') { e.preventDefault(); selectedIndex = (selectedIndex - 1 + currentMatches.length) % currentMatches.length; renderSuggestions(chatInput.value.lastIndexOf(':')); }
+            else if (e.key === 'Enter') { e.preventDefault(); if (currentMatches[selectedIndex]) insertEmote(currentMatches[selectedIndex], chatInput.value.lastIndexOf(':')); }
+            return;
+        }
+        if (e.key === 'Tab') {
+            const words = this.value.split(" ");
+            const lastWord = words[words.length - 1].toLowerCase();
+            if (lastWord.length > 0) {
+                const match = Object.keys(EMOTES_LIST).find(n => n.toLowerCase().startsWith(lastWord));
+                if (match) { e.preventDefault(); words[words.length - 1] = match; this.value = words.join(" ") + " "; }
+            }
+        } else if (e.key === 'Enter') { e.preventDefault(); enviarMensaje(); }
+    });
+
+    function renderSuggestions(colonIndex) {
+        suggestionsBox.innerHTML = currentMatches.map((m, i) => `<div class="suggestion-item ${i === selectedIndex ? 'selected' : ''}" onclick="insertEmote('${m}', ${colonIndex})"><img src="${EMOTES_LIST[m]}" width="22"> <span>${m}</span></div>`).join('');
+        suggestionsBox.style.display = 'flex';
+    }
+    function hideSuggestions() { suggestionsBox.style.display = 'none'; }
+    window.insertEmote = (name, colonIndex) => { const val = chatInput.value; chatInput.value = val.substring(0, colonIndex) + name + " "; hideSuggestions(); chatInput.focus(); };
+
+    function getUsernameColor(username) {
+        if(username === "SISTEMA") return "#00ff41";
+        let hash = 0; for (let i = 0; i < username.length; i++) hash = username.charCodeAt(i) + ((hash << 5) - hash);
+        const c = (hash & 0x00FFFFFF).toString(16).toUpperCase();
+        return "#" + "00000".substring(0, 6 - c.length) + c;
+    }
+
+    function parseEmotes(text) {
+        return text.split(" ").map(word => {
+            const match = Object.keys(EMOTES_LIST).find(k => k.toLowerCase() === word.toLowerCase());
+            if (match) return `<img src="${EMOTES_LIST[match]}" class="emote-img" title="${match}">`;
+            return word;
+        }).join(" ");
+    }
+
+    // --- SETUP Y MODOS ---
+    window.showLocalSetup = () => { document.getElementById('mode-selector').style.display = 'none'; document.getElementById('local-setup').style.display = 'block'; };
+    window.showOnlineSetup = () => { document.getElementById('mode-selector').style.display = 'none'; document.getElementById('online-setup').style.display = 'block'; };
+    window.backToModes = () => { document.getElementById('local-setup').style.display = 'none'; document.getElementById('online-setup').style.display = 'none'; document.getElementById('mode-selector').style.display = 'block'; };
+
+    window.validatePlayers = () => {
+        const input = document.getElementById('input-players');
+        const countUI = document.getElementById('player-count-ui');
+        const limitMsg = document.getElementById('limit-msg');
+        const btn = document.getElementById('btn-start');
+        let names = input.value.split(',').filter(n => n.trim() !== "");
+        if (names.length > 4) {
+            names = names.slice(0, 4);
+            input.value = names.join(', ');
+            limitMsg.style.opacity = "1";
+        } else {
+            limitMsg.style.opacity = "0";
+        }
+        countUI.innerText = `${names.length} / 4 JUGADORES`;
+        btn.disabled = names.length === 0;
+    };
+
+    window.startGameLocal = () => {
+        const val = document.getElementById('input-players').value;
+        if(!val) return;
+        mode = 'local';
+        document.getElementById('btn-new-auction').style.display = 'block';
+        let linksMezclados = [...mazoLinksAvatares].sort(() => Math.random() - 0.5);
+        localPlayers = val.split(',').filter(n => n.trim() !== "").slice(0, 4).map((p, i) => ({ nombre: p.trim().toUpperCase(), plata: 100, items: 0, hasProductor: false, foto: linksMezclados[i] || `https://via.placeholder.com/200`, coleccion: [] }));
+        let prods = baseDatosArtistas.filter(a => a.esProductor);
+        let resto = baseDatosArtistas.filter(a => !a.esProductor);
+        localMazo = [...prods, ...resto].sort(() => Math.random() - 0.5);
+        document.getElementById('setup').style.display = 'none';
+        document.getElementById('game-ui').style.display = 'flex';
+        document.getElementById('controls-local').style.display = 'block';
+        loadArtistLocal();
+    };
+
+    function loadArtistLocal() {
+        if (localIdx >= localMazo.length) { clearInterval(localTimerInterval); showFinalResults(localPlayers); return; }
+        localArtistaActual = localMazo[localIdx];
+        localBidder = null; localSold = false;
+        localTimer = 15;
+        if (localArtistaActual.esProductor || localArtistaActual.esPotente) localBid = 15;
+        else localBid = 0;
+        updateArtistUI(localArtistaActual, localBid, null, false);
+        renderPlayersLocal();
+        startLocalTimer();
+    }
+
+    function startLocalTimer() {
+        clearInterval(localTimerInterval);
+        localTimer = 15;
+        updateTimerUI(localTimer);
+        localTimerInterval = setInterval(() => {
+            if (localSold) return;
+            localTimer--;
+            updateTimerUI(localTimer);
+            if (localTimer <= 0) {
+                clearInterval(localTimerInterval);
+                if (localBidder !== null) confirmPurchaseLocal();
+                else setTimeout(() => nextArtistLocal(), 2000);
+            }
+        }, 1000);
+    }
+
+    function updateTimerUI(val) {
+        const ui = document.getElementById('timer-ui');
+        ui.innerText = `00:${val < 10 ? '0' + val : val}`;
+        if(val <= 5) ui.classList.add('timer-active');
+        else ui.classList.remove('timer-active');
+    }
+
+    function renderPlayersLocal() {
+        const container = document.getElementById('players-layer'); container.innerHTML = '';
+        localPlayers.forEach((p, i) => {
+            const div = document.createElement('div');
+            div.className = `player-card ${cornerClasses[i % 4]} ${localBidder === i ? 'active-bidder' : ''}`;
+            let canBidProductor = localArtistaActual && localArtistaActual.esProductor ? !p.hasProductor : true;
+            const canBid = p.items < 6 && p.plata >= (localBid + 5) && !localSold && canBidProductor;
+            div.innerHTML = `<img src="${p.foto}" class="avatar-square" draggable="false"><div style="text-align:center"><span style="font-weight:600; display:block;">${p.nombre}</span><span style="color:var(--neon); font-size:1.4rem; font-weight:800;">${p.plata}M</span><div style="font-size:0.6rem; color:#666; margin-top:4px; letter-spacing:1px;">${p.items}/6 FICHADOS</div></div><div style="display:flex; gap:5px; margin-top:10px;"><button class="btn-add" onclick="bidLocal(${i}, 5)" ${!canBid ? 'disabled' : ''}>+5</button><button class="btn-add" onclick="bidLocal(${i}, 10)" ${!canBid ? 'disabled' : ''}>+10</button><button class="btn-add" onclick="bidLocal(${i}, 15)" ${!canBid ? 'disabled' : ''}>+15</button></div>`;
+            container.appendChild(div);
+        });
+    }
+
+    window.bidLocal = (idx, amt) => {
+        if (localSold) return; localBid += amt; localBidder = idx;
+        localTimer = 15;
+        triggerPricePop();
+        updateArtistUI(localArtistaActual, localBid, localPlayers[idx].nombre, false);
+        renderPlayersLocal();
+    };
+
+    window.confirmPurchaseLocal = () => {
+        if (localBidder === null || localSold) return;
+        localSold = true;
+        const p = localPlayers[localBidder];
+        p.plata -= localBid; p.items++; p.coleccion.push(localArtistaActual.foto);
+        if(localArtistaActual.esProductor) p.hasProductor = true;
+        updateArtistUI(localArtistaActual, localBid, p.nombre, true);
+        renderPlayersLocal();
+        setTimeout(() => nextArtistLocal(), 3000);
+    };
+
+    window.nextArtistLocal = () => { localIdx++; loadArtistLocal(); };
+
+    // --- LÓGICA ONLINE ---
+    window.createOnlineRoom = async () => {
+        const name = document.getElementById('online-name').value.trim().toUpperCase();
+        if(!name) return alert("Poné tu nombre");
+        const code = Math.random().toString(36).substring(2, 6).toUpperCase();
+        isHost = true;
+        let prods = baseDatosArtistas.filter(a => a.esProductor);
+        let resto = baseDatosArtistas.filter(a => !a.esProductor);
+        let mazoMezclado = [...prods, ...resto].sort(() => Math.random() - 0.5);
+        await set(ref(db, `rooms/${code}`), { hostId: "init", precioActual: 0, bidderId: null, artistaIdx: 0, vendido: false, started: false, ended: false, mazo: mazoMezclado, timer: 15 });
+        setupOnlineRoom(code, name);
+    };
+
+    window.joinOnlineRoom = async () => {
+        const name = document.getElementById('online-name').value.trim().toUpperCase();
+        const code = document.getElementById('room-input').value.trim().toUpperCase();
+        if(!name || !code) return alert("Faltan datos");
+        const snap = await get(ref(db, `rooms/${code}`));
+        if(!snap.exists()) return alert("La sala no existe.");
+        const data = snap.val();
+        if(data.started) return alert("La partida ya comenzó.");
+        const numJugadores = data.jugadores ? Object.keys(data.jugadores).length : 0;
+        if(numJugadores >= 4) return alert("La sala está llena.");
+        if(data.jugadores && Object.values(data.jugadores).some(p => p.nombre === name)) return alert("Nombre ya en uso.");
+        isHost = false;
+        setupOnlineRoom(code, name);
+    };
+
+    function setupOnlineRoom(code, name) {
+        mode = 'online'; roomCode = code; myName = name;
+        const playersRef = ref(db, `rooms/${code}/jugadores`);
+        const playerRef = push(playersRef);
+        myId = playerRef.key;
+        let avatar = mazoLinksAvatares[Math.floor(Math.random()*4)];
+        set(playerRef, { nombre: name, plata: 100, items: 0, hasProductor: false, foto: avatar, coleccion: [] });
+        
+        if(isHost) {
+            update(ref(db, `rooms/${code}`), { hostId: myId });
+            document.getElementById('host-controls').style.display = 'block';
+            document.getElementById('guest-msg').style.display = 'none';
+            document.getElementById('btn-close-session').style.display = 'block';
+            document.getElementById('btn-new-auction').style.display = 'block';
+        } else {
+            document.getElementById('btn-close-session').style.display = 'none';
+            document.getElementById('btn-new-auction').style.display = 'none';
+        }
+
+        onDisconnect(playerRef).remove();
+        document.getElementById('online-setup').style.display = 'none';
+        document.getElementById('lobby-online').style.display = 'block';
+        document.getElementById('lobby-code').innerText = code;
+
+        // OCULTAR EL TÍTULO AL ESTAR EN EL LOBBY
+        document.getElementById('main-header').style.display = 'none';
+
+        // Escuchar Chat
+        onValue(ref(db, `rooms/${code}/chat`), (snap) => {
+            const chatBox = document.getElementById('chat-messages');
+            chatBox.innerHTML = "";
+            const messages = snap.val();
+            if (messages) {
+                Object.values(messages).forEach(m => {
+                    const line = document.createElement('div');
+                    line.className = "msg-line";
+                    line.innerHTML = `<span class="msg-user" style="color:${getUsernameColor(m.user)}">${m.user}:</span><span class="msg-text">${parseEmotes(m.text)}</span>`;
+                    chatBox.appendChild(line);
+                });
+                chatBox.scrollTop = chatBox.scrollHeight;
+            }
+        });
+
+        onValue(ref(db, `rooms/${code}`), (snap) => {
+            const data = snap.val();
+            if(!data) { location.reload(); return; }
+            if(!data.jugadores || !data.jugadores[myId]) { alert("Has sido expulsado."); location.reload(); return; }
+            onlineData = data;
+            
+            const lobbyList = document.getElementById('lobby-list-ui');
+            lobbyList.innerHTML = '';
+            Object.entries(data.jugadores).forEach(([id, p]) => {
+                const canKick = isHost && id !== myId;
+                lobbyList.innerHTML += `<div class="lobby-player">${canKick ? `<div class="btn-kick" onclick="kickPlayer('${id}')">×</div>` : ''}<img src="${p.foto}"><div style="font-size:0.6rem;">${p.nombre}</div></div>`;
+            });
+
+            if(!data.started && !data.ended) {
+                document.getElementById('final-screen').style.display = 'none';
+                document.getElementById('game-ui').style.display = 'none';
+                document.getElementById('setup').style.display = 'flex';
+                document.getElementById('lobby-online').style.display = 'block';
+                // Mantener oculto si regresamos al lobby
+                document.getElementById('main-header').style.display = 'none';
+            } else if(data.ended) {
+                showFinalResults(Object.values(data.jugadores));
+            } else if(data.started) {
+                if(document.getElementById('game-ui').style.display !== 'flex') enterOnlineGame();
+                updateTimerUI(data.timer);
+                renderOnlineGame(data);
+                if(isHost && data.timer <= 0 && !data.vendido) {
+                    if(data.bidderId) sellArtistOnline();
+                    else nextArtistOnline();
+                }
+            }
+        });
+
+        if(isHost) {
+            setInterval(() => {
+                if(onlineData && onlineData.started && !onlineData.vendido && !onlineData.ended && onlineData.timer > 0) {
+                    update(ref(db, `rooms/${roomCode}`), { timer: onlineData.timer - 1 });
+                }
+            }, 1000);
+        }
+    }
+
+    window.kickPlayer = (playerId) => { if(confirm("¿Expulsar jugador?")) remove(ref(db, `rooms/${roomCode}/jugadores/${playerId}`)); };
+
+    function enterOnlineGame() {
+        document.getElementById('setup').style.display = 'none';
+        document.getElementById('game-ui').style.display = 'flex';
+        document.getElementById('controls-online').style.display = 'block';
+        document.getElementById('room-footer').style.display = 'block';
+        document.getElementById('display-code').innerText = roomCode;
+        if(isHost) document.getElementById('btn-next-online').style.display = 'block';
+    }
+
+    window.startOnlineAuction = () => {
+        const art = onlineData.mazo[0];
+        let startPrice = (art.esProductor || art.esPotente) ? 15 : 0;
+        const updates = {};
+        Object.keys(onlineData.jugadores).forEach(pid => {
+            updates[`rooms/${roomCode}/jugadores/${pid}/plata`] = 100;
+            updates[`rooms/${roomCode}/jugadores/${pid}/items`] = 0;
+            updates[`rooms/${roomCode}/jugadores/${pid}/hasProductor`] = false;
+            updates[`rooms/${roomCode}/jugadores/${pid}/coleccion`] = [];
+        });
+        let prods = baseDatosArtistas.filter(a => a.esProductor);
+        let resto = baseDatosArtistas.filter(a => !a.esProductor);
+        updates[`rooms/${roomCode}/mazo`] = [...prods, ...resto].sort(() => Math.random() - 0.5);
+        updates[`rooms/${roomCode}/started`] = true;
+        updates[`rooms/${roomCode}/ended`] = false;
+        updates[`rooms/${roomCode}/artistaIdx`] = 0;
+        updates[`rooms/${roomCode}/precioActual`] = startPrice;
+        updates[`rooms/${roomCode}/bidderId`] = null;
+        updates[`rooms/${roomCode}/vendido`] = false;
+        updates[`rooms/${roomCode}/timer`] = 15;
+        // Limpiar chat al empezar
+        remove(ref(db, `rooms/${roomCode}/chat`));
+        update(ref(db), updates);
+    };
+
+    function renderOnlineGame(data) {
+        const container = document.getElementById('players-layer'); container.innerHTML = '';
+        const keys = Object.keys(data.jugadores);
+        keys.forEach((key, i) => {
+            const p = data.jugadores[key];
+            const div = document.createElement('div');
+            div.className = `player-card ${cornerClasses[i % 4]} ${data.bidderId === key ? 'active-bidder' : ''}`;
+            const art = data.mazo[data.artistaIdx];
+            let canBidProductor = art && art.esProductor ? !p.hasProductor : true;
+            let canBid = key === myId && !data.vendido && p.plata >= (data.precioActual + 5) && p.items < 6 && canBidProductor;
+            div.innerHTML = `<img src="${p.foto}" class="avatar-square" draggable="false"><div style="text-align:center"><span style="font-weight:600; display:block;">${p.nombre}</span><span style="color:var(--neon); font-size:1.4rem; font-weight:800;">${p.plata}M</span><div style="font-size:0.6rem; color:#666; margin-top:4px; letter-spacing:1px;">${p.items}/6 FICHADOS</div></div><div style="display:flex; gap:5px; margin-top:10px;"><button class="btn-add" onclick="bidOnline(5)" ${!canBid ? 'disabled' : ''}>+5</button><button class="btn-add" onclick="bidOnline(10)" ${!canBid ? 'disabled' : ''}>+10</button><button class="btn-add" onclick="bidOnline(15)" ${!canBid ? 'disabled' : ''}>+15</button></div>`;
+            container.appendChild(div);
+        });
+        const art = data.mazo[data.artistaIdx];
+        const leaderName = data.bidderId ? data.jugadores[data.bidderId].nombre : null;
+        updateArtistUI(art, data.precioActual, leaderName, data.vendido);
+    }
+
+    window.bidOnline = (amt) => { 
+        update(ref(db, `rooms/${roomCode}`), { 
+            precioActual: onlineData.precioActual + amt, 
+            bidderId: myId,
+            timer: 15
+        }); 
+    };
+
+    window.sellArtistOnline = () => {
+        if(!onlineData.bidderId) return;
+        const bidId = onlineData.bidderId;
+        const p = onlineData.jugadores[bidId];
+        const art = onlineData.mazo[onlineData.artistaIdx];
+        const updates = {};
+        updates[`rooms/${roomCode}/vendido`] = true;
+        updates[`rooms/${roomCode}/jugadores/${bidId}/plata`] = p.plata - onlineData.precioActual;
+        updates[`rooms/${roomCode}/jugadores/${bidId}/items`] = p.items + 1;
+        let nuevaColeccion = p.coleccion || [];
+        nuevaColeccion.push(art.foto);
+        updates[`rooms/${roomCode}/jugadores/${bidId}/coleccion`] = nuevaColeccion;
+        if(art.esProductor) updates[`rooms/${roomCode}/jugadores/${bidId}/hasProductor`] = true;
+        update(ref(db), updates);
+        setTimeout(() => { if(isHost) nextArtistOnline(); }, 3000);
+    };
+
+    window.nextArtistOnline = () => {
+        if(onlineData.artistaIdx + 1 >= onlineData.mazo.length) { endSession(); return; }
+        const nextArt = onlineData.mazo[onlineData.artistaIdx + 1];
+        let startPrice = (nextArt.esProductor || nextArt.esPotente) ? 15 : 0;
+        update(ref(db, `rooms/${roomCode}`), { artistaIdx: onlineData.artistaIdx + 1, precioActual: startPrice, bidderId: null, vendido: false, timer: 15 });
+    };
+
+    function updateArtistUI(art, bid, leader, sold) {
+        if(!art) return;
+        const cardUI = document.getElementById('artist-card-ui');
+        const priceUI = document.getElementById('price-ui');
+        const label = document.getElementById('category-label');
+        cardUI.className = 'artist-container';
+        priceUI.className = 'price-display';
+        if (art.esProductor) { label.innerText = "PRODUCTOR EN SUBASTA"; cardUI.classList.add('productor-effect'); priceUI.classList.add('purple-text'); }
+        else if (art.esPotente) { label.innerText = "ARTISTA POTENTE"; cardUI.classList.add('potente-effect'); priceUI.classList.add('gold-text'); }
+        else { label.innerText = "ARTISTA EN SUBASTA"; }
+        document.getElementById('current-bid').innerText = bid;
+        document.getElementById('winner-text').innerText = leader ? `LÍDER: ${leader}` : "ESPERANDO PUJA";
+        if(sold) { document.getElementById('artist-img').style.backgroundImage = `url('${art.foto}')`; document.getElementById('artist-reveal-name').innerText = art.nombre; document.getElementById('artist-reveal-name').classList.add('show-name'); }
+        else { document.getElementById('artist-img').style.backgroundImage = `url('${art.silueta}')`; document.getElementById('artist-reveal-name').innerText = ""; document.getElementById('artist-reveal-name').classList.remove('show-name'); }
+    }
+
+    function triggerPricePop() { const p = document.getElementById('price-ui'); p.classList.remove('price-pop'); void p.offsetWidth; p.classList.add('price-pop'); }
+
+    window.endSession = () => { 
+        if(mode === 'local') {
+            showFinalResults(localPlayers); 
+        } else {
+            if(!isHost) return;
+            update(ref(db, `rooms/${roomCode}`), { ended: true, started: false });
+        }
+    };
+
+    function showFinalResults(playersArray) {
+        document.getElementById('game-ui').style.display = 'none';
+        document.getElementById('final-screen').style.display = 'flex';
+        const list = document.getElementById('results-list'); list.innerHTML = '';
+        const maxItems = Math.max(...playersArray.map(p => p.items));
+        playersArray.sort((a,b) => b.items - a.items).forEach(p => {
+            const isWinner = p.items === maxItems && maxItems > 0;
+            const card = document.createElement('div');
+            card.className = `final-card ${isWinner ? 'winner-card' : ''}`;
+            let gridHtml = (p.coleccion || []).map(url => `<img src="${url}" draggable="false">`).join('');
+            card.innerHTML = `${isWinner ? '<div class="winner-tag">COMPRADOR PRIME</div>' : ''}<div style="text-align:center"><img src="${p.foto}" class="final-avatar" draggable="false"><h3 style="margin:0;">${p.nombre}</h3><div style="color:var(--neon); font-weight:700; margin-top:5px;">${p.items} FICHADOS | ${p.plata}M</div></div><div class="final-grid">${gridHtml || '<div style="grid-column:span 3; opacity:0.3; padding:20px;">Vacío</div>'}</div>`;
+            list.appendChild(card);
+        });
+    }
+
+    window.resetToLobby = () => { 
+        if(mode === 'local') {
+            location.reload(); 
+        } else {
+            if(!isHost) return;
+            update(ref(db, `rooms/${roomCode}`), { 
+                started: false, 
+                ended: false, 
+                vendido: false, 
+                bidderId: null, 
+                precioActual: 0,
+                timer: 15 
+            });
+        }
+    };
+
+    window.copyCodeLobby = () => {
+        navigator.clipboard.writeText(roomCode);
+        const btn = document.getElementById('btn-copy-lobby');
+        btn.innerText = "¡COPIADO!";
+        btn.classList.add('copied');
+        setTimeout(() => { btn.innerText = "COPIAR CÓDIGO"; btn.classList.remove('copied'); }, 2000);
+    };
+
+    const canvas = document.getElementById('bg-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+    window.addEventListener('resize', resize); resize();
+    class Particle {
+        constructor() { this.x = Math.random() * canvas.width; this.y = Math.random() * canvas.height; this.size = Math.random() * 1.5; this.speedX = (Math.random() - 0.5) * 0.4; this.speedY = (Math.random() - 0.5) * 0.4; }
+        update() { this.x += this.speedX; this.y += this.speedY; if (this.x > canvas.width) this.x = 0; if (this.y > canvas.height) this.y = 0; }
+        draw() { ctx.fillStyle = 'rgba(0, 255, 65, 0.3)'; ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2); ctx.fill(); }
+    }
+    for (let i = 0; i < 100; i++) particles.push(new Particle());
+    function animate() { ctx.clearRect(0, 0, canvas.width, canvas.height); particles.forEach(p => { p.update(); p.draw(); }); requestAnimationFrame(animate); }
+    animate();
+</script>
+</body>
+</html>
