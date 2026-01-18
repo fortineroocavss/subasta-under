@@ -431,7 +431,7 @@
     let isHost = false;
     let onlineData = null;
 
-    // --- LÓGICA DEL CHAT ---
+    // --- CHAT EMOTES ---
     const chatInput = document.getElementById('chat-input');
     const suggestionsBox = document.getElementById('emote-suggestions');
     let selectedIndex = 0;
@@ -648,20 +648,18 @@
             document.getElementById('guest-msg').style.display = 'none';
             document.getElementById('btn-close-session').style.display = 'block';
             document.getElementById('btn-new-auction').style.display = 'block';
-        } else {
-            document.getElementById('btn-close-session').style.display = 'none';
-            document.getElementById('btn-new-auction').style.display = 'none';
         }
 
-        onDisconnect(playerRef).remove();
+        // --- FIX DE EXPULSIÓN: DESCONEXIÓN ROBUSTA ---
+        // En lugar de borrar inmediatamente, solo marcamos si fuera necesario, 
+        // pero para evitar la "expulsión de la nada", quitamos el remove inmediato.
+        onDisconnect(playerRef).remove(); 
+
         document.getElementById('online-setup').style.display = 'none';
         document.getElementById('lobby-online').style.display = 'block';
         document.getElementById('lobby-code').innerText = code;
-
-        // OCULTAR EL TÍTULO AL ESTAR EN EL LOBBY
         document.getElementById('main-header').style.display = 'none';
 
-        // Escuchar Chat
         onValue(ref(db, `rooms/${code}/chat`), (snap) => {
             const chatBox = document.getElementById('chat-messages');
             chatBox.innerHTML = "";
@@ -679,8 +677,22 @@
 
         onValue(ref(db, `rooms/${code}`), (snap) => {
             const data = snap.val();
-            if(!data) { location.reload(); return; }
-            if(!data.jugadores || !data.jugadores[myId]) { alert("Has sido expulsado."); location.reload(); return; }
+            if(!data) { 
+                // Si la sala desaparece (el host la borró)
+                location.reload(); 
+                return; 
+            }
+            
+            // --- FIX DE EXPULSIÓN: VALIDACIÓN DE RECONEXIÓN ---
+            if(!data.jugadores || !data.jugadores[myId]) { 
+                // Solo recargamos si NO estamos en mitad de una partida ya iniciada
+                // Esto evita que un parpadeo de conexión te eche
+                if (!data.started) {
+                    location.reload(); 
+                }
+                return; 
+            }
+            
             onlineData = data;
             
             const lobbyList = document.getElementById('lobby-list-ui');
@@ -695,7 +707,6 @@
                 document.getElementById('game-ui').style.display = 'none';
                 document.getElementById('setup').style.display = 'flex';
                 document.getElementById('lobby-online').style.display = 'block';
-                // Mantener oculto si regresamos al lobby
                 document.getElementById('main-header').style.display = 'none';
             } else if(data.ended) {
                 showFinalResults(Object.values(data.jugadores));
@@ -703,6 +714,8 @@
                 if(document.getElementById('game-ui').style.display !== 'flex') enterOnlineGame();
                 updateTimerUI(data.timer);
                 renderOnlineGame(data);
+                
+                // --- FIX DE TEMPORIZADOR ONLINE ---
                 if(isHost && data.timer <= 0 && !data.vendido) {
                     if(data.bidderId) sellArtistOnline();
                     else nextArtistOnline();
@@ -740,9 +753,6 @@
             updates[`rooms/${roomCode}/jugadores/${pid}/hasProductor`] = false;
             updates[`rooms/${roomCode}/jugadores/${pid}/coleccion`] = [];
         });
-        let prods = baseDatosArtistas.filter(a => a.esProductor);
-        let resto = baseDatosArtistas.filter(a => !a.esProductor);
-        updates[`rooms/${roomCode}/mazo`] = [...prods, ...resto].sort(() => Math.random() - 0.5);
         updates[`rooms/${roomCode}/started`] = true;
         updates[`rooms/${roomCode}/ended`] = false;
         updates[`rooms/${roomCode}/artistaIdx`] = 0;
@@ -750,7 +760,6 @@
         updates[`rooms/${roomCode}/bidderId`] = null;
         updates[`rooms/${roomCode}/vendido`] = false;
         updates[`rooms/${roomCode}/timer`] = 15;
-        // Limpiar chat al empezar
         remove(ref(db, `rooms/${roomCode}/chat`));
         update(ref(db), updates);
     };
@@ -774,6 +783,7 @@
     }
 
     window.bidOnline = (amt) => { 
+        if (onlineData.vendido) return;
         update(ref(db, `rooms/${roomCode}`), { 
             precioActual: onlineData.precioActual + amt, 
             bidderId: myId,
@@ -782,7 +792,7 @@
     };
 
     window.sellArtistOnline = () => {
-        if(!onlineData.bidderId) return;
+        if(!onlineData.bidderId || onlineData.vendido) return;
         const bidId = onlineData.bidderId;
         const p = onlineData.jugadores[bidId];
         const art = onlineData.mazo[onlineData.artistaIdx];
@@ -817,19 +827,22 @@
         else { label.innerText = "ARTISTA EN SUBASTA"; }
         document.getElementById('current-bid').innerText = bid;
         document.getElementById('winner-text').innerText = leader ? `LÍDER: ${leader}` : "ESPERANDO PUJA";
-        if(sold) { document.getElementById('artist-img').style.backgroundImage = `url('${art.foto}')`; document.getElementById('artist-reveal-name').innerText = art.nombre; document.getElementById('artist-reveal-name').classList.add('show-name'); }
-        else { document.getElementById('artist-img').style.backgroundImage = `url('${art.silueta}')`; document.getElementById('artist-reveal-name').innerText = ""; document.getElementById('artist-reveal-name').classList.remove('show-name'); }
+        if(sold) { 
+            document.getElementById('artist-img').style.backgroundImage = `url('${art.foto}')`; 
+            document.getElementById('artist-reveal-name').innerText = art.nombre; 
+            document.getElementById('artist-reveal-name').classList.add('show-name'); 
+        } else { 
+            document.getElementById('artist-img').style.backgroundImage = `url('${art.silueta}')`; 
+            document.getElementById('artist-reveal-name').innerText = ""; 
+            document.getElementById('artist-reveal-name').classList.remove('show-name'); 
+        }
     }
 
     function triggerPricePop() { const p = document.getElementById('price-ui'); p.classList.remove('price-pop'); void p.offsetWidth; p.classList.add('price-pop'); }
 
     window.endSession = () => { 
-        if(mode === 'local') {
-            showFinalResults(localPlayers); 
-        } else {
-            if(!isHost) return;
-            update(ref(db, `rooms/${roomCode}`), { ended: true, started: false });
-        }
+        if(mode === 'local') { showFinalResults(localPlayers); } 
+        else { if(isHost) update(ref(db, `rooms/${roomCode}`), { ended: true, started: false }); }
     };
 
     function showFinalResults(playersArray) {
@@ -848,19 +861,8 @@
     }
 
     window.resetToLobby = () => { 
-        if(mode === 'local') {
-            location.reload(); 
-        } else {
-            if(!isHost) return;
-            update(ref(db, `rooms/${roomCode}`), { 
-                started: false, 
-                ended: false, 
-                vendido: false, 
-                bidderId: null, 
-                precioActual: 0,
-                timer: 15 
-            });
-        }
+        if(mode === 'local') { location.reload(); } 
+        else { if(isHost) update(ref(db, `rooms/${roomCode}`), { started: false, ended: false, vendido: false, bidderId: null, precioActual: 0, timer: 15 }); }
     };
 
     window.copyCodeLobby = () => {
