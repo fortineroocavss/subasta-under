@@ -262,6 +262,35 @@
         .final-grid img { width: 100%; aspect-ratio: 1/1; border-radius: 10px; object-fit: cover; }
         
         #room-footer { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); color: #444; font-size: 0.7rem; letter-spacing: 2px; cursor: pointer; z-index: 100; }
+
+        /* ESTILOS DE LOGROS */
+        .achievement-container { display: flex; flex-direction: column; gap: 5px; margin-top: 15px; align-items: center; }
+        .achievement-tag { padding: 4px 12px; border-radius: 6px; font-size: 0.6rem; font-weight: 900; letter-spacing: 1px; text-transform: uppercase; }
+        .tag-swagger { background: var(--gold); color: black; }
+        .tag-doblef { background: #ff4444; color: white; }
+        .tag-2037 { background: #ff8800; color: white; }
+        .tag-pilf { background: #ffffff; color: black; }
+        .tag-camello { background: #7b3f00; color: white; }
+
+        /* --- ESTILOS DE AJUSTES / AVATARES --- */
+        #settings-modal {
+            display: none; position: fixed; inset: 0; z-index: 300;
+            background: rgba(0,0,0,0.9); backdrop-filter: blur(20px);
+            justify-content: center; align-items: center;
+        }
+        .settings-content {
+            background: var(--glass); border: 1px solid var(--glass-border);
+            padding: 40px; border-radius: 40px; width: 400px; text-align: center;
+        }
+        .avatar-grid {
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-top: 25px;
+        }
+        .avatar-option {
+            width: 100%; aspect-ratio: 1/1; border-radius: 50%; border: 2px solid transparent;
+            cursor: pointer; transition: 0.3s; object-fit: cover;
+        }
+        .avatar-option:hover { transform: scale(1.1); border-color: var(--neon); }
+        .avatar-option.selected { border-color: var(--neon); box-shadow: 0 0 15px var(--neon); }
     </style>
 </head>
 <body oncontextmenu="return false;">
@@ -318,7 +347,17 @@
                 <button class="btn-action" id="btn-start-online" onclick="startOnlineAuction()">INICIAR SUBASTA</button>
             </div>
             <div id="guest-msg" style="color: #444; font-size: 0.7rem; margin-top: 10px;">ESPERANDO AL HOST...</div>
+            <button onclick="openSettings()" style="background:none; border:none; color:var(--neon); margin-top:15px; cursor:pointer; font-size: 0.7rem; font-weight: 800; letter-spacing: 2px;">AJUSTES</button>
+            <br>
             <button onclick="location.reload()" style="background:none; border:none; color:#333; margin-top:20px; cursor:pointer; font-size: 0.6rem;">SALIR DE LA SALA</button>
+        </div>
+    </div>
+
+    <div id="settings-modal">
+        <div class="settings-content">
+            <h2 style="font-size: 0.8rem; letter-spacing: 4px; color: white;">CAMBIAR AVATAR</h2>
+            <div class="avatar-grid" id="avatar-grid-options"></div>
+            <button class="btn-action" onclick="closeSettings()" style="margin-top: 30px;">CERRAR</button>
         </div>
     </div>
 
@@ -377,26 +416,47 @@
         { nombre: "AF2008", foto: "https://i.postimg.cc/KYXHSPTG/AF2008-NORMAL.png", silueta: "https://i.postimg.cc/hv4YZKd1/AF2008-SILUETA.png", esPotente: true },
         { nombre: "Stiffy", foto: "https://i.postimg.cc/85fd19gW/stiffy-normal.png", silueta: "https://i.postimg.cc/PrjbjS3D/stiffy-sombra.png", esPotente: true },
         { nombre: "Playboi Carti", foto: "https://i.postimg.cc/xT56Frfx/carti-normal.png", silueta: "https://i.postimg.cc/BbGmR4PD/carti-sombra.png", esPotente: true },
-        { nombre: "Zell", foto: "https://i.postimg.cc/mgMJXX5X/ZELL-NORMAL.png", silueta: "https://i.postimg.cc/SKf5qXqd/ZELL-SILUETA.png", esPotente: false },
+        { nombre: "Zell", foto: "https://i.postimg.cc/8k22BmjC/zelly-normal.png", silueta: "https://i.postimg.cc/YSDV4157/zelly-sombra.png", esPotente: false },
         { nombre: "Pabloxo", foto: "https://i.postimg.cc/1R8Q0Hsb/PABLOXO-NORMAL.png", silueta: "https://i.postimg.cc/1tYv5wdW/PABLOXO-SILUETA.png", esPotente: false },
-        { nombre: "FRO", foto: "https://i.postimg.cc/j5Gk4yhP/FRO-NORMAL.png", silueta: "https://i.postimg.cc/VLPVSBvQ/fro-silueta.png", esPotente: false },
+        { nombre: "FRO", foto: "https://i.postimg.cc/QtYzTX19/froo.png", silueta: "https://i.postimg.cc/RC88CZvW/fro-sombra.png", esPotente: false },
         { nombre: "Clúster", foto: "https://i.postimg.cc/TPjw6cpN/CLUSTER-NORMAL.png", silueta: "https://i.postimg.cc/J7ps0KKS/CLUSTER-SILUETA.png", esPotente: false },
         { nombre: "ISMALDZ", foto: "https://i.postimg.cc/HnbHwYbp/ISMA-NORMAL.png", silueta: "https://i.postimg.cc/FRMNkdd7/ISMA-SILUETA.png", esPotente: false },
-        { nombre: "Cero*", foto: "https://i.postimg.cc/s2MkPfRh/CERO-NORMAL.png", silueta: "https://i.postimg.cc/Mp3kjMgy/CERO-SILUETAA.png", esPotente: false },
-        { nombre: "enzocerobulto", foto: "https://i.postimg.cc/ncnNRGJm/ENZO-NORMAL.png", silueta: "https://i.postimg.cc/jS5mKq29/ENZO-SILUETA.png", esPotente: false },
+        { nombre: "Cero*", foto: "https://i.postimg.cc/C1tt8FW5/CERO-NORMALL.png", silueta: "https://i.postimg.cc/k4DzDVhg/CERO-SILUETA.png", esPotente: false },
+        { nombre: "enzocerobulto", foto: "https://i.postimg.cc/GppZtdQJ/enzo-normall.png", silueta: "https://i.postimg.cc/8523ZWVv/enzo-sombra.png", esPotente: false },
         { nombre: "Magnesio", foto: "https://i.postimg.cc/NGkzH2HF/MAGNESIO-NORMAL.png", silueta: "https://i.postimg.cc/CLM6HMGv/MAGNESIO-SILUETA.png", esPotente: false },
         { nombre: "jovenalien", foto: "https://i.postimg.cc/t4WPsWsW/jovenalien-normal.png", silueta: "https://i.postimg.cc/VsZXpYyN/jovenalien-silueta.png", esPotente: false },
         { nombre: "choosey", foto: "https://i.postimg.cc/pdBFZvY9/choosey-normal.png", silueta: "https://i.postimg.cc/rsDRMr6Y/choosey-silueta.png", esPotente: false },
-        { nombre: "saramalacara", foto: "https://i.postimg.cc/zXFCXT4D/sara-normal.png", silueta: "https://i.postimg.cc/2SHnnrkY/sara-silueta.png", esPotente: false },
+        { nombre: "saramalacara", foto: "https://i.postimg.cc/15HhMZpL/SARA-NORMALL.png", silueta: "https://i.postimg.cc/VN235s80/sara-sombra.png", esPotente: false },
         { nombre: "hepa", foto: "https://i.postimg.cc/Qxdt15Vz/HEPA-NORMAL.png", silueta: "https://i.postimg.cc/wvYMmGsX/HEPA-SILUETA.png", esPotente: false },
         { nombre: "Francis Jeremy", foto: "https://i.postimg.cc/KYZs8Z00/FRANCIS-JEREMY-NORMAL.png", silueta: "https://i.postimg.cc/C5Z2pmcz/francis-silueta.png", esPotente: false },
         { nombre: "Little Boogie", foto: "https://i.postimg.cc/0r11tT9s/BOOGIE-NORMAL.png", silueta: "https://i.postimg.cc/g2dnj58s/boogie-sombra.png", esPotente: false },
-        { nombre: "JoshuJoshu", foto: "https://i.postimg.cc/MKt80rgb/joshu-normal.png", silueta: "https://i.postimg.cc/7hnrWBhL/JOSHU-SOMBRA.png", esPotente: false }, 
+        { nombre: "JoshuJoshu", foto: "https://i.postimg.cc/GtgVDv8f/joshu.png", silueta: "https://i.postimg.cc/QxPvxkrX/joshu-silueta.png", esPotente: false }, 
         { nombre: "LauraSad", foto: "https://i.postimg.cc/pXjFpz78/LAURASADS.png", silueta: "https://i.postimg.cc/2ybBdZS4/LAURA-SILUETA.png", esPotente: false },
         { nombre: "LoLo", foto: "https://i.postimg.cc/7hk5FY1X/loloo.png", silueta: "https://i.postimg.cc/NjJrKtYF/lolo-sombra.png", esPotente: false },
         { nombre: "Shako", foto: "https://i.postimg.cc/X7BPHjHR/SHAKO-NORMAL.png", silueta: "https://i.postimg.cc/L5wb9wXV/SHAKO-SOMBRA.png", esPotente: false },
         { nombre: "Underaiki", foto: "https://i.postimg.cc/fWS4Ffkq/underaiki-normal.png", silueta: "https://i.postimg.cc/8532cjXs/underaiki-sombra.png", esPotente: false },
-        { nombre: "Elaiyah", foto: "https://i.postimg.cc/jjBcJPKS/elaiyah.png", silueta: "https://i.postimg.cc/zfypBpsP/elaiyah-sombra.png", esPotente: false },
+        { nombre: "Elaiyah", foto: "https://i.postimg.cc/xdPfBFNv/elaiyah-normal.png", silueta: "https://i.postimg.cc/50N4Jqw0/elaiyah-sombraa.png", esPotente: false },
+        { nombre: "nettspend", foto: "https://i.postimg.cc/HkQSL0YP/nettspend-normal.png", silueta: "https://i.postimg.cc/W48XG2JF/nettspend-silueta.png", esPotente: true },
+        { nombre: "turrobaby", foto: "https://i.postimg.cc/TP5nwfJx/turrobaby-normal.png", silueta: "https://i.postimg.cc/qq4KjnVv/TURROBABY-SOMBRA.png", esPotente: false },
+        { nombre: "osamason", foto: "https://i.postimg.cc/g2VWP61V/osamason-normal.png", silueta: "https://i.postimg.cc/B669D7bV/OSAMASON-SOMBRA.png", esPotente: true },
+        { nombre: "xaviersobased", foto: "https://i.postimg.cc/XYs0J07k/xav-normal.png", silueta: "https://i.postimg.cc/SK5F679z/xav-silueta.png", esPotente: true },
+        { nombre: "kanye west", foto: "https://i.postimg.cc/jS0GSSb5/kanye-normal.png", silueta: "https://i.postimg.cc/fW6wYZs0/KANYE-SILUETA.png", esPotente: true },
+        { nombre: "duki prime", foto: "https://i.postimg.cc/t4zp0xxJ/DUKI-NORMAL.png", silueta: "https://i.postimg.cc/k42mtYhX/DUKI-SILUETA.png", esPotente: true },
+        { nombre: "Tyler the creator", foto: "https://i.postimg.cc/nMbjWDQG/tyler-normal.png", silueta: "https://i.postimg.cc/CMZcWpqk/tyler-sombra.png", esPotente: true },
+        { nombre: "2hollis", foto: "https://i.postimg.cc/nVkLbNfh/2hollis-normal.png", silueta: "https://i.postimg.cc/P5LfDxpd/2hollis-sombra.png", esPotente: true },
+        { nombre: "matias fisher", foto: "https://i.postimg.cc/5N4SfcHX/matias-fisher-normal.png", silueta: "https://i.postimg.cc/x17vGc6y/fisher-sombra.png", esPotente: false },
+        { nombre: "agusdelusion", foto: "https://i.postimg.cc/7LnSFmxn/agusdelusion-normal.png", silueta: "https://i.postimg.cc/5tsJyQb6/agusdelusion-silueta.png", esPotente: false },
+        { nombre: "caos", foto: "https://i.postimg.cc/QdxmJFc7/caos-normal.png", silueta: "https://i.postimg.cc/QMFqvv4j/caos-silueta.png", esPotente: false },
+        { nombre: "emilia mernes", foto: "https://i.postimg.cc/3r0xW16Z/emilia-normal.png", silueta: "https://i.postimg.cc/J7XRRnDz/emilia-silueta.png", esPotente: false },
+        { nombre: "justin bieber", foto: "https://i.postimg.cc/gkYRhfWp/JUSTIN-NORMAL.png", silueta: "https://i.postimg.cc/rm1009nH/JUSTIN-SILUETA.png", esPotente: true },
+        { nombre: "polus", foto: "https://i.postimg.cc/B6SLFKrx/polus-normal.png", silueta: "https://i.postimg.cc/m2HDtjPV/polus-silueta.png", esPotente: false },
+        { nombre: "143leti", foto: "https://i.postimg.cc/0yqMG92H/leti-normal.png", silueta: "https://i.postimg.cc/gJrKZ3G5/LETI-SILUETA.png", esPotente: false }, 
+        { nombre: "bbtrickz", foto: "https://i.postimg.cc/SN5b2Gq1/bbtrickz-normal.png", silueta: "https://i.postimg.cc/25QstRv5/bbtrickz-silueta.png", esPotente: false },
+        { nombre: "bic", foto: "https://i.postimg.cc/853xJpgp/bic-normal.png", silueta: "https://i.postimg.cc/3J2zNQST/bic-silueta.png", esPotente: false }, 
+        { nombre: "PACHUDANI", foto: "https://i.postimg.cc/G2hbJhfz/PACHUDANI-NORMAL.png", silueta: "https://i.postimg.cc/rpqTMwqq/PACHUDANI-SILUETA.png", esPotente: false },
+        { nombre: "dillom", foto: "https://i.postimg.cc/MHT8CP0N/dillom-normal.png", silueta: "https://i.postimg.cc/pXmHkSLz/dillom-silueta.png", esPotente: false },
+        { nombre: "eluney", foto: "https://i.postimg.cc/ZnzhR8Nv/eluney-normal.png", silueta: "https://i.postimg.cc/Hx5ffrNp/eluney-silueta.png", esPotente: false},
+        { nombre: "rojuu", foto: "https://i.postimg.cc/8cTfv6Qw/rojuu-normal.png", silueta: "https://i.postimg.cc/jjNDkXRn/rojuu-sombra.png", esPotente: false},
     ];
 
     const mazoLinksAvatares = ["https://i.scdn.co/image/ab6761610000e5eb4a935dc25e2e1b5d91b599ee", "https://cdn.7tv.app/emote/01F6T8NM9R0007M5BTFWSP1YSJ/4x.avif", "https://cdn.7tv.app/emote/01GBRK5FQR0004WV5K7DSA7HV0/4x.avif", "https://cdn.7tv.app/emote/01GWBD2YR00002CCPRV6KPX758/4x.avif"];
@@ -528,7 +588,7 @@
         mode = 'local';
         document.getElementById('btn-new-auction').style.display = 'block';
         let linksMezclados = [...mazoLinksAvatares].sort(() => Math.random() - 0.5);
-        localPlayers = val.split(',').filter(n => n.trim() !== "").slice(0, 4).map((p, i) => ({ nombre: p.trim().toUpperCase(), plata: 100, items: 0, hasProductor: false, foto: linksMezclados[i] || `https://via.placeholder.com/200`, coleccion: [] }));
+        localPlayers = val.split(',').filter(n => n.trim() !== "").slice(0, 4).map((p, i) => ({ nombre: p.trim().toUpperCase(), plata: 100, items: 0, hasProductor: false, foto: linksMezclados[i] || `https://via.placeholder.com/200`, coleccion: [], artistasNombres: [] }));
         let prods = baseDatosArtistas.filter(a => a.esProductor);
         let resto = baseDatosArtistas.filter(a => !a.esProductor);
         localMazo = [...prods, ...resto].sort(() => Math.random() - 0.5);
@@ -598,6 +658,7 @@
         localSold = true;
         const p = localPlayers[localBidder];
         p.plata -= localBid; p.items++; p.coleccion.push(localArtistaActual.foto);
+        p.artistasNombres.push(localArtistaActual.nombre); // Registro de nombre para logros
         if(localArtistaActual.esProductor) p.hasProductor = true;
         updateArtistUI(localArtistaActual, localBid, p.nombre, true);
         renderPlayersLocal();
@@ -640,7 +701,7 @@
         const playerRef = push(playersRef);
         myId = playerRef.key;
         let avatar = mazoLinksAvatares[Math.floor(Math.random()*4)];
-        set(playerRef, { nombre: name, plata: 100, items: 0, hasProductor: false, foto: avatar, coleccion: [] });
+        set(playerRef, { nombre: name, plata: 100, items: 0, hasProductor: false, foto: avatar, coleccion: [], artistasNombres: [] });
         
         if(isHost) {
             update(ref(db, `rooms/${code}`), { hostId: myId });
@@ -648,18 +709,20 @@
             document.getElementById('guest-msg').style.display = 'none';
             document.getElementById('btn-close-session').style.display = 'block';
             document.getElementById('btn-new-auction').style.display = 'block';
+        } else {
+            document.getElementById('btn-close-session').style.display = 'none';
+            document.getElementById('btn-new-auction').style.display = 'none';
         }
 
-        // --- FIX DE EXPULSIÓN: DESCONEXIÓN ROBUSTA ---
-        // En lugar de borrar inmediatamente, solo marcamos si fuera necesario, 
-        // pero para evitar la "expulsión de la nada", quitamos el remove inmediato.
-        onDisconnect(playerRef).remove(); 
-
+        onDisconnect(playerRef).remove();
         document.getElementById('online-setup').style.display = 'none';
         document.getElementById('lobby-online').style.display = 'block';
         document.getElementById('lobby-code').innerText = code;
+
+        // OCULTAR EL TÍTULO AL ESTAR EN EL LOBBY
         document.getElementById('main-header').style.display = 'none';
 
+        // Escuchar Chat
         onValue(ref(db, `rooms/${code}/chat`), (snap) => {
             const chatBox = document.getElementById('chat-messages');
             chatBox.innerHTML = "";
@@ -677,22 +740,8 @@
 
         onValue(ref(db, `rooms/${code}`), (snap) => {
             const data = snap.val();
-            if(!data) { 
-                // Si la sala desaparece (el host la borró)
-                location.reload(); 
-                return; 
-            }
-            
-            // --- FIX DE EXPULSIÓN: VALIDACIÓN DE RECONEXIÓN ---
-            if(!data.jugadores || !data.jugadores[myId]) { 
-                // Solo recargamos si NO estamos en mitad de una partida ya iniciada
-                // Esto evita que un parpadeo de conexión te eche
-                if (!data.started) {
-                    location.reload(); 
-                }
-                return; 
-            }
-            
+            if(!data) { location.reload(); return; }
+            if(!data.jugadores || !data.jugadores[myId]) { alert("Has sido expulsado."); location.reload(); return; }
             onlineData = data;
             
             const lobbyList = document.getElementById('lobby-list-ui');
@@ -707,6 +756,7 @@
                 document.getElementById('game-ui').style.display = 'none';
                 document.getElementById('setup').style.display = 'flex';
                 document.getElementById('lobby-online').style.display = 'block';
+                // Mantener oculto si regresamos al lobby
                 document.getElementById('main-header').style.display = 'none';
             } else if(data.ended) {
                 showFinalResults(Object.values(data.jugadores));
@@ -714,8 +764,6 @@
                 if(document.getElementById('game-ui').style.display !== 'flex') enterOnlineGame();
                 updateTimerUI(data.timer);
                 renderOnlineGame(data);
-                
-                // --- FIX DE TEMPORIZADOR ONLINE ---
                 if(isHost && data.timer <= 0 && !data.vendido) {
                     if(data.bidderId) sellArtistOnline();
                     else nextArtistOnline();
@@ -752,7 +800,11 @@
             updates[`rooms/${roomCode}/jugadores/${pid}/items`] = 0;
             updates[`rooms/${roomCode}/jugadores/${pid}/hasProductor`] = false;
             updates[`rooms/${roomCode}/jugadores/${pid}/coleccion`] = [];
+            updates[`rooms/${roomCode}/jugadores/${pid}/artistasNombres`] = [];
         });
+        let prods = baseDatosArtistas.filter(a => a.esProductor);
+        let resto = baseDatosArtistas.filter(a => !a.esProductor);
+        updates[`rooms/${roomCode}/mazo`] = [...prods, ...resto].sort(() => Math.random() - 0.5);
         updates[`rooms/${roomCode}/started`] = true;
         updates[`rooms/${roomCode}/ended`] = false;
         updates[`rooms/${roomCode}/artistaIdx`] = 0;
@@ -760,6 +812,7 @@
         updates[`rooms/${roomCode}/bidderId`] = null;
         updates[`rooms/${roomCode}/vendido`] = false;
         updates[`rooms/${roomCode}/timer`] = 15;
+        // Limpiar chat al empezar
         remove(ref(db, `rooms/${roomCode}/chat`));
         update(ref(db), updates);
     };
@@ -783,7 +836,6 @@
     }
 
     window.bidOnline = (amt) => { 
-        if (onlineData.vendido) return;
         update(ref(db, `rooms/${roomCode}`), { 
             precioActual: onlineData.precioActual + amt, 
             bidderId: myId,
@@ -792,7 +844,7 @@
     };
 
     window.sellArtistOnline = () => {
-        if(!onlineData.bidderId || onlineData.vendido) return;
+        if(!onlineData.bidderId) return;
         const bidId = onlineData.bidderId;
         const p = onlineData.jugadores[bidId];
         const art = onlineData.mazo[onlineData.artistaIdx];
@@ -800,9 +852,15 @@
         updates[`rooms/${roomCode}/vendido`] = true;
         updates[`rooms/${roomCode}/jugadores/${bidId}/plata`] = p.plata - onlineData.precioActual;
         updates[`rooms/${roomCode}/jugadores/${bidId}/items`] = p.items + 1;
+        
         let nuevaColeccion = p.coleccion || [];
         nuevaColeccion.push(art.foto);
         updates[`rooms/${roomCode}/jugadores/${bidId}/coleccion`] = nuevaColeccion;
+
+        let nuevosNombres = p.artistasNombres || [];
+        nuevosNombres.push(art.nombre);
+        updates[`rooms/${roomCode}/jugadores/${bidId}/artistasNombres`] = nuevosNombres;
+
         if(art.esProductor) updates[`rooms/${roomCode}/jugadores/${bidId}/hasProductor`] = true;
         update(ref(db), updates);
         setTimeout(() => { if(isHost) nextArtistOnline(); }, 3000);
@@ -827,23 +885,51 @@
         else { label.innerText = "ARTISTA EN SUBASTA"; }
         document.getElementById('current-bid').innerText = bid;
         document.getElementById('winner-text').innerText = leader ? `LÍDER: ${leader}` : "ESPERANDO PUJA";
-        if(sold) { 
-            document.getElementById('artist-img').style.backgroundImage = `url('${art.foto}')`; 
-            document.getElementById('artist-reveal-name').innerText = art.nombre; 
-            document.getElementById('artist-reveal-name').classList.add('show-name'); 
-        } else { 
-            document.getElementById('artist-img').style.backgroundImage = `url('${art.silueta}')`; 
-            document.getElementById('artist-reveal-name').innerText = ""; 
-            document.getElementById('artist-reveal-name').classList.remove('show-name'); 
-        }
+        if(sold) { document.getElementById('artist-img').style.backgroundImage = `url('${art.foto}')`; document.getElementById('artist-reveal-name').innerText = art.nombre; document.getElementById('artist-reveal-name').classList.add('show-name'); }
+        else { document.getElementById('artist-img').style.backgroundImage = `url('${art.silueta}')`; document.getElementById('artist-reveal-name').innerText = ""; document.getElementById('artist-reveal-name').classList.remove('show-name'); }
     }
 
     function triggerPricePop() { const p = document.getElementById('price-ui'); p.classList.remove('price-pop'); void p.offsetWidth; p.classList.add('price-pop'); }
 
     window.endSession = () => { 
-        if(mode === 'local') { showFinalResults(localPlayers); } 
-        else { if(isHost) update(ref(db, `rooms/${roomCode}`), { ended: true, started: false }); }
+        if(mode === 'local') {
+            showFinalResults(localPlayers); 
+        } else {
+            if(!isHost) return;
+            update(ref(db, `rooms/${roomCode}`), { ended: true, started: false });
+        }
     };
+
+    // --- LOGICA DE LOGROS ---
+    function checkAchievements(nombres) {
+        if (!nombres) return [];
+        let achievements = [];
+        const n = nombres.map(x => x.toLowerCase());
+        
+        // SWAGGERBOYZ: Stiffy + AF2008
+        if (n.includes("stiffy") && n.includes("af2008")) {
+            achievements.push({ txt: "SWAGGERBOYZ", class: "tag-swagger" });
+        }
+        // DOBLE F: Clúster + Pabloxo + FRO
+        if (n.includes("clúster") && n.includes("pabloxo") && n.includes("fro")) {
+            achievements.push({ txt: "DOBLE F", class: "tag-doblef" });
+        }
+        // 2037stu: ISMALDZ + jovenalien + Magnesio
+        if (n.includes("ismaldz") && n.includes("jovenalien") && n.includes("magnesio")) {
+            achievements.push({ txt: "2037stu", class: "tag-2037" });
+        }
+
+        // Logro PILF (af2008 + stiffy + turrobaby + zell)
+        if (['af2008', 'stiffy', 'turrobaby', 'zell'].every(n => nombresArtistas.includes(n))) {
+            htmlLogros += '<span class="achievement-tag tag-pilf">PILF</span>';
+        }
+
+        // Logro CAMELLO DE BARRO (elaiyah + eluney)
+        if (['elaiyah', 'eluney'].every(n => nombresArtistas.includes(n))) {
+            htmlLogros += '<span class="achievement-tag tag-camello">CAMELLO DE BARRO</span>';
+        }
+        return achievements;
+    }
 
     function showFinalResults(playersArray) {
         document.getElementById('game-ui').style.display = 'none';
@@ -852,17 +938,35 @@
         const maxItems = Math.max(...playersArray.map(p => p.items));
         playersArray.sort((a,b) => b.items - a.items).forEach(p => {
             const isWinner = p.items === maxItems && maxItems > 0;
+            
+            // Generar HTML de logros
+            let achievements = checkAchievements(p.artistasNombres);
+            let achievementsHtml = achievements.length > 0 ? 
+                `<div class="achievement-container">${achievements.map(a => `<div class="achievement-tag ${a.class}">${a.txt}</div>`).join('')}</div>` 
+                : '';
+
             const card = document.createElement('div');
             card.className = `final-card ${isWinner ? 'winner-card' : ''}`;
             let gridHtml = (p.coleccion || []).map(url => `<img src="${url}" draggable="false">`).join('');
-            card.innerHTML = `${isWinner ? '<div class="winner-tag">COMPRADOR PRIME</div>' : ''}<div style="text-align:center"><img src="${p.foto}" class="final-avatar" draggable="false"><h3 style="margin:0;">${p.nombre}</h3><div style="color:var(--neon); font-weight:700; margin-top:5px;">${p.items} FICHADOS | ${p.plata}M</div></div><div class="final-grid">${gridHtml || '<div style="grid-column:span 3; opacity:0.3; padding:20px;">Vacío</div>'}</div>`;
+            card.innerHTML = `${isWinner ? '<div class="winner-tag">COMPRADOR PRIME</div>' : ''}<div style="text-align:center"><img src="${p.foto}" class="final-avatar" draggable="false"><h3 style="margin:0;">${p.nombre}</h3><div style="color:var(--neon); font-weight:700; margin-top:5px;">${p.items} FICHADOS | ${p.plata}M</div>${achievementsHtml}</div><div class="final-grid">${gridHtml || '<div style="grid-column:span 3; opacity:0.3; padding:20px;">Vacío</div>'}</div>`;
             list.appendChild(card);
         });
     }
 
     window.resetToLobby = () => { 
-        if(mode === 'local') { location.reload(); } 
-        else { if(isHost) update(ref(db, `rooms/${roomCode}`), { started: false, ended: false, vendido: false, bidderId: null, precioActual: 0, timer: 15 }); }
+        if(mode === 'local') {
+            location.reload(); 
+        } else {
+            if(!isHost) return;
+            update(ref(db, `rooms/${roomCode}`), { 
+                started: false, 
+                ended: false, 
+                vendido: false, 
+                bidderId: null, 
+                precioActual: 0,
+                timer: 15 
+            });
+        }
     };
 
     window.copyCodeLobby = () => {
@@ -871,6 +975,53 @@
         btn.innerText = "¡COPIADO!";
         btn.classList.add('copied');
         setTimeout(() => { btn.innerText = "COPIAR CÓDIGO"; btn.classList.remove('copied'); }, 2000);
+    };
+
+    // --- FUNCIONES DE AJUSTES ---
+    const avataresDisponibles = [
+        "https://i.scdn.co/image/ab6761610000e5eb4a935dc25e2e1b5d91b599ee",
+        "https://i.postimg.cc/ZYWDXw7F/foe.png",
+        "https://cdn.7tv.app/emote/01GBRK5FQR0004WV5K7DSA7HV0/4x.avif",
+        "https://cdn.7tv.app/emote/01JA44YJTR0000DSQZEJZAMGSH/4x.avif",
+        "https://i.pinimg.com/originals/a6/39/2f/a6392f519c8e01fa9c44fe25b171038e.gif",
+        "https://i.postimg.cc/pX9k1ydX/pbxo.png",
+        "https://i.postimg.cc/rmcYBTPh/CHE-FOTOOOO.png",
+        "https://i.postimg.cc/prw4rjTx/choosey.jpg",
+        "https://i.postimg.cc/XvvbTwB5/ff.png",
+        "https://cdn.7tv.app/emote/01F61B1440000991F7SWQNMVX7/4x.avif",
+        "https://cdn.7tv.app/emote/01GM3EHJ08000D4ZHPC60D9PXJ/4x.avif",
+        "https://i.postimg.cc/Qd2QzqyP/fro-logo.png",
+        "https://i.postimg.cc/pTFzJ5CW/mamboaparte.png",
+        "https://i.postimg.cc/DfjW8RNS/spdv.png",
+        "https://i.postimg.cc/cCkMhmc0/swag.png", 
+    ];
+
+    window.openSettings = () => {
+        const grid = document.getElementById('avatar-grid-options');
+        grid.innerHTML = '';
+        avataresDisponibles.forEach(url => {
+            const img = document.createElement('img');
+            img.src = url;
+            img.className = `avatar-option ${onlineData.jugadores[myId].foto === url ? 'selected' : ''}`;
+            img.onclick = () => selectAvatar(url);
+            grid.appendChild(img);
+        });
+        document.getElementById('settings-modal').style.display = 'flex';
+    };
+
+    window.closeSettings = () => {
+        document.getElementById('settings-modal').style.display = 'none';
+    };
+
+    window.selectAvatar = (url) => {
+        if(!roomCode || !myId) return;
+        update(ref(db, `rooms/${roomCode}/jugadores/${myId}`), { foto: url });
+        // Actualizar visualmente la selección en el modal inmediatamente
+        const options = document.querySelectorAll('.avatar-option');
+        options.forEach(opt => {
+            if(opt.src === url) opt.classList.add('selected');
+            else opt.classList.remove('selected');
+        });
     };
 
     const canvas = document.getElementById('bg-canvas');
