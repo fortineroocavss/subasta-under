@@ -900,36 +900,9 @@
         }
     };
 
-    // --- LOGICA DE LOGROS ---
-    function checkAchievements(nombres) {
-        if (!nombres) return [];
-        let achievements = [];
-        const n = nombres.map(x => x.toLowerCase());
-        
-        // SWAGGERBOYZ: Stiffy + AF2008
-        if (n.includes("stiffy") && n.includes("af2008")) {
-            achievements.push({ txt: "SWAGGERBOYZ", class: "tag-swagger" });
-        }
-        // DOBLE F: Clúster + Pabloxo + FRO
-        if (n.includes("clúster") && n.includes("pabloxo") && n.includes("fro")) {
-            achievements.push({ txt: "DOBLE F", class: "tag-doblef" });
-        }
-        // 2037stu: ISMALDZ + jovenalien + Magnesio
-        if (n.includes("ismaldz") && n.includes("jovenalien") && n.includes("magnesio")) {
-            achievements.push({ txt: "2037stu", class: "tag-2037" });
-        }
-
-        // Logro PILF (af2008 + stiffy + turrobaby + zell)
-        if (['af2008', 'stiffy', 'turrobaby', 'zell'].every(n => nombresArtistas.includes(n))) {
-            htmlLogros += '<span class="achievement-tag tag-pilf">PILF</span>';
-        }
-
-        // Logro CAMELLO DE BARRO (elaiyah + eluney)
-        if (['elaiyah', 'eluney'].every(n => nombresArtistas.includes(n))) {
-            htmlLogros += '<span class="achievement-tag tag-camello">CAMELLO DE BARRO</span>';
-        }
-        return achievements;
-    }
+    function checkAchievements() {
+    return [];
+}
 
     function showFinalResults(playersArray) {
         document.getElementById('game-ui').style.display = 'none';
